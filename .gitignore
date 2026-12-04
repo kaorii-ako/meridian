@@ -1,0 +1,7 @@
+state/
+web/node_modules/
+web/dist/
+web/public/data
+__pycache__/
+*.pyc
+.venv/

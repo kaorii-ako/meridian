@@ -1,0 +1,122 @@
+:root {
+  --bg: oklch(0.165 0.006 250);
+  --bg-1: oklch(0.195 0.007 250);
+  --bg-2: oklch(0.235 0.008 250);
+  --bg-3: oklch(0.285 0.009 250);
+  --line: oklch(0.29 0.008 250);
+  --line-soft: oklch(0.235 0.007 250);
+  --text: oklch(0.93 0.005 250);
+  --text-2: oklch(0.74 0.008 250);
+  --text-3: oklch(0.6 0.01 250);
+  --accent: oklch(0.72 0.13 252);
+  --accent-bg: oklch(0.72 0.13 252 / 0.16);
+  --up: oklch(0.76 0.15 152);
+  --down: oklch(0.7 0.17 25);
+  --warn: oklch(0.8 0.13 85);
+  --sma10: oklch(0.82 0.14 85);
+  --sma20: oklch(0.72 0.14 252);
+  --sma50: oklch(0.72 0.16 320);
+  --sma200: oklch(0.85 0.03 250);
+
+  --fs-xs: 0.6875rem;
+  --fs-sm: 0.75rem;
+  --fs-md: 0.8125rem;
+  --fs-lg: 0.9375rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+
+  --r: 6px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --row: 30px;
+  --header: 48px;
+
+  color-scheme: dark;
+  font: 400 var(--fs-md) / 1.45 system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', 'Noto Sans', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  accent-color: var(--accent);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: oklch(0.45 0.01 250);
+    --text-2: oklch(0.85 0.005 250);
+    --text-3: oklch(0.75 0.008 250);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { overflow-x: hidden; }
+::selection { background: oklch(0.72 0.13 252 / 0.35); }
+* { scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 3px; }
+
+.num { font-variant-numeric: tabular-nums; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.na { color: var(--text-3); font-style: italic; }
+
+button, select, input { font: inherit; color: inherit; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 10px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r);
+  color: var(--text); cursor: pointer; white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { background: var(--bg-3); }
+}
+.btn.ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn.on { background: var(--accent-bg); border-color: oklch(0.72 0.13 252 / 0.45); color: var(--text); }
+
+.field {
+  height: 28px; padding: 0 8px; min-width: 0;
+  background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r);
+  transition: border-color 150ms ease;
+}
+.field:hover { border-color: var(--bg-3); }
+.field:focus { outline: none; border-color: var(--accent); }
+select.field { padding-right: 4px; }
+input.field::placeholder { color: var(--text-3); }
+
+.seg {
+  display: inline-flex; padding: 2px; gap: 2px;
+  background: var(--bg-1); border: 1px solid var(--line); border-radius: calc(var(--r) + 2px);
+}
+.seg button {
+  height: 24px; padding: 0 10px; border: 0; border-radius: var(--r);
+  background: transparent; color: var(--text-2); cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.seg button[aria-pressed='true'] { background: var(--bg-3); color: var(--text); }
+@media (hover: hover) and (pointer: fine) {
+  .seg button:hover { color: var(--text); }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-1) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-radius: var(--r);
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.panel { background: var(--bg-1); border: 1px solid var(--line-soft); border-radius: calc(var(--r) + 2px); }
+.h2 { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.005em; margin: 0; }
+.label { font-size: var(--fs-xs); color: var(--text-3); letter-spacing: 0.01em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  .skeleton { animation: none; }
+}

@@ -1,0 +1,79 @@
+name: Daily data + deploy
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Tickers per exchange (0 = full universe)"
+        default: "0"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MERIDIAN_STATE: ${{ github.workspace }}/state
+      MERIDIAN_OUT: ${{ github.workspace }}/web/public/data
+      MERIDIAN_SAMPLE: ${{ inputs.sample || '0' }}
+      SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Restore pipeline state
+        run: |
+          mkdir -p state
+          gh release download state --dir state --pattern '*' || echo "no saved state yet; first run does a full backfill"
+
+      - name: Run pipeline
+        working-directory: pipeline
+        run: python run.py
+
+      - name: Save pipeline state
+        if: always() && hashFiles('state/universe.json') != ''
+        run: |
+          gh release view state >/dev/null 2>&1 || gh release create state --title "Pipeline state" --notes "Machine-written cache for the daily job. Do not edit." --latest=false
+          gh release upload state state/* --clobber
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - working-directory: web
+        run: npm ci && npm run build
+
+      - name: Report size
+        run: du -sh web/dist && find web/dist -type f | wc -l
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
